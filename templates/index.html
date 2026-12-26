@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIDDHI</title>
+<style>
+/* Full-screen looping background video */
+#site-background-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  z-index:-2;
+  pointer-events:none;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(8,10,18,.12);
+  z-index:-1;
+  pointer-events:none;
+}
+body{position:relative;isolation:isolate;background:transparent}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:transparent;color:#f5f6fa;min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{width:min(100%,390px);background:rgba(27,33,48,.42);border:1px solid rgba(180,190,215,.22);border-radius:24px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.28);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.cover{height:115px;background:linear-gradient(135deg,rgba(38,60,101,.38),rgba(109,75,145,.34))}
+.content{text-align:center;padding:0 24px 28px}
+.photo{width:138px;height:138px;object-fit:cover;border-radius:50%;border:5px solid rgba(27,33,48,.62);margin-top:-70px;background:rgba(48,56,72,.55)}
+h1{font-size:26px;margin:14px 0 6px}
+.tag{color:#aab4c8;font-size:14px;margin:0 0 18px}
+.bio{color:#d7dbea;line-height:1.6;font-size:15px}
+.links{display:flex;gap:10px;justify-content:center;margin-top:22px}
+a{color:white;text-decoration:none;background:rgba(102,82,199,.78);padding:11px 17px;border-radius:12px;font-size:14px}
+a.secondary{background:rgba(48,56,74,.72)}
+</style>
+</head>
+<body>
+<video id="site-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <source src="{{ url_for('static', filename='video_enhanced.mp4') }}" type="video/mp4">
+</video>
+<main class="card">
+  <div class="cover"></div>
+  <section class="content">
+    <img class="photo" src="{{ url_for('static', filename='profile.jpg') }}" alt="Profile photo">
+    <h1>SIDDHI</h1>
+    <p class="tag">SIDDHI</p>
+    <p class="bio">Hey, I'm SIDDHI
+
+Hey, I'm Mayank 
+
+This is my Diduuu's profile.</p>
+    <div class="links">
+      <a href="https://www.instagram.com/___siddhhheeee___?lqvp=MWo2M2xydmhzYXdkYg==" target="_blank" rel="noopener">Instagram</a>
+      <a class="secondary" href="#" onclick="alert('Thanks for visiting!');return false;">Contact</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
