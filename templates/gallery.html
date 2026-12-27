@@ -1,11 +1,280 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241321"><title>Gallery — SIDDHI</title><style>
-*{box-sizing:border-box}html{background:#160f19}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#713653 0,transparent 38%),radial-gradient(ellipse at 100% 35%,#4b2b56 0,transparent 36%),linear-gradient(150deg,#130e17,#241523 58%,#17101c);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{max-width:980px;margin:auto;padding:28px 20px 16px}header small{color:#ffc0df;font-size:10px;letter-spacing:3px;font-weight:800}.heading{display:flex;align-items:center;gap:11px}h1{font-size:clamp(30px,7vw,42px);margin:8px 0 5px;letter-spacing:-1.5px}.heart{color:#ffacd2;font-size:27px}.sub{color:#e4bfd2;margin:0;font-size:14px}.toolbar{max-width:980px;margin:14px auto 20px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.count{color:#e0bfd2;font-size:13px}.toolbar a{color:#fff;text-decoration:none;background:linear-gradient(115deg,#c74788,#f18ab9);box-shadow:0 8px 24px #c7478840;border:1px solid #ffd8e955;border-radius:24px;padding:12px 17px;font-size:13px;font-weight:750}.messages{max-width:980px;margin:0 auto 14px;padding:0 20px;color:#ffd0e5;font-size:13px}.grid{max-width:980px;margin:auto;padding:0 14px 38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.tile{position:relative;aspect-ratio:1;background:linear-gradient(145deg,#57334f,#241a2c);overflow:hidden;cursor:pointer;border-radius:15px;border:1px solid #ffc0df40;box-shadow:0 7px 20px #0004;content-visibility:auto;contain-intrinsic-size:220px}.tile:after{content:"";position:absolute;inset:0;border:1px solid #ffffff12;border-radius:inherit;pointer-events:none}.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}.tile:active img{transform:scale(1.025)}.video-placeholder{width:100%;height:100%;background:radial-gradient(circle at center,#704264,#241a2b);display:grid;place-items:center}.play{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;padding-left:3px;background:#f7a6ce;color:#451b35;font-size:16px;box-shadow:0 5px 22px #0007;border:1px solid #ffe2f0}.empty{grid-column:1/-1;text-align:center;padding:72px 20px;color:#e0bfd2;border:1px dashed #f2a8ce70;border-radius:22px;background:#ffffff08}.empty b{display:block;color:#ffd5e8;font-size:17px;margin-bottom:8px}footer{text-align:center;padding:0 20px 32px}footer a{color:#ffb9da;text-decoration:none;font-size:13px}.back-top{position:fixed;top:14px;left:14px;z-index:4;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#281725eF;border:1px solid #ffc2df70;color:#ffe4f1;text-decoration:none;font-size:21px;box-shadow:0 5px 18px #0005}.viewer{display:none;position:fixed;inset:0;background:#120b16f5;z-index:5;align-items:center;justify-content:center;padding:58px 16px 20px}.viewer.open{display:flex}.viewer img,.viewer video{max-width:100%;max-height:88vh;object-fit:contain;border-radius:14px;box-shadow:0 15px 55px #0008}.close{position:absolute;right:18px;top:16px;border:1px solid #ffffff45;border-radius:50%;width:42px;height:42px;background:#f1a0c8;color:#351529;font-size:25px;cursor:pointer}@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}header{padding-top:42px}.back-top{top:20px;left:max(20px,calc((100vw - 980px)/2 - 52px))}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style></head><body><a class="back-top" href="{{ url_for('profile') }}" onclick="return smartBack(event)" aria-label="Back to profile">‹</a><header><small>YOUR LITTLE COLLECTION</small><div class="heading"><h1>Gallery</h1><span class="heart">♡</span></div><p class="sub">A place for your favourite memories</p></header><div class="toolbar"><span class="count">{{ files|length }} memories</span><a href="{{ url_for('upload_page') }}">＋ Add Photos &amp; Videos</a></div>
-{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<div>{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
-<main class="grid">{% for file in files %}<div class="tile" onclick="openViewer(this)">{% if file.kind == 'image' %}<img src="{{ url_for('uploaded_file', filename=file.name) }}" alt="Gallery photo" loading="lazy" decoding="async">{% else %}<div class="video-placeholder" data-video-src="{{ url_for('uploaded_file', filename=file.name) }}" aria-label="Open video"><span class="play">▶</span></div>{% endif %}</div>{% else %}<div class="empty"><b>Your memories will live here ♡</b>Your gallery is empty for now.<br>Add your first photo or video.</div>{% endfor %}</main><footer><a href="{{ url_for('profile') }}">← Back to Profile</a></footer>
-<div class="viewer" id="viewer" onclick="closeViewer(event)"><button class="close" aria-label="Close" onclick="closeViewer(event)">×</button><div id="viewerContent"></div></div><script>
-function smartBack(e){if(document.referrer){try{const u=new URL(document.referrer);if(u.origin===location.origin&&u.pathname!=='/lock'&&u.pathname!=='/'){history.back();return false;}}catch(_){}}return true}
-function openViewer(tile){const media=tile.querySelector('img');const videoTile=tile.querySelector('.video-placeholder');if(!media&&!videoTile)return;const viewer=document.getElementById('viewer'),holder=document.getElementById('viewerContent');holder.innerHTML='';if(videoTile){const copy=document.createElement('video');copy.src=videoTile.dataset.videoSrc;copy.controls=true;copy.autoplay=true;copy.playsInline=true;copy.preload='auto';holder.appendChild(copy)}else{const copy=document.createElement('img');copy.src=media.currentSrc||media.src;copy.alt='Gallery photo';holder.appendChild(copy)}viewer.classList.add('open')}
-function closeViewer(e){if(e.target.id==='viewer'||e.target.classList.contains('close')){const viewer=document.getElementById('viewer');viewer.classList.remove('open');const video=document.querySelector('#viewerContent video');if(video)video.pause();document.getElementById('viewerContent').innerHTML=''}}document.addEventListener('keydown',e=>{if(e.key==='Escape'){const viewer=document.getElementById('viewer');viewer.classList.remove('open');const video=document.querySelector('#viewerContent video');if(video)video.pause();document.getElementById('viewerContent').innerHTML=''}});
-</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241321">
+<title>Gallery — SIDDHI</title>
+
+<style>
+*{box-sizing:border-box}
+html{background:#160f19}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#713653 0,transparent 38%),radial-gradient(ellipse at 100% 35%,#4b2b56 0,transparent 36%),linear-gradient(150deg,#130e17,#241523 58%,#17101c);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+
+header{max-width:980px;margin:auto;padding:28px 20px 16px}
+header small{color:#ffc0df;font-size:10px;letter-spacing:3px;font-weight:800}
+.heading{display:flex;align-items:center;gap:11px}
+h1{font-size:clamp(30px,7vw,42px);margin:8px 0 5px;letter-spacing:-1.5px}
+.heart{color:#ffacd2;font-size:27px}
+.sub{color:#e4bfd2;margin:0;font-size:14px}
+
+.toolbar{max-width:980px;margin:14px auto 20px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count{color:#e0bfd2;font-size:13px}
+.toolbar a{color:#fff;text-decoration:none;background:linear-gradient(115deg,#c74788,#f18ab9);box-shadow:0 8px 24px #c7478840;border:1px solid #ffd8e955;border-radius:24px;padding:12px 17px;font-size:13px;font-weight:750}
+
+.messages{max-width:980px;margin:0 auto 14px;padding:0 20px;color:#ffd0e5;font-size:13px}
+
+.grid{max-width:980px;margin:auto;padding:0 14px 38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+
+.tile{position:relative;aspect-ratio:1;background:linear-gradient(145deg,#57334f,#241a2c);overflow:hidden;cursor:pointer;border-radius:15px;border:1px solid #ffc0df40;box-shadow:0 7px 20px #0004;content-visibility:auto;contain-intrinsic-size:220px}
+
+.tile:after{content:"";position:absolute;inset:0;border:1px solid #ffffff12;border-radius:inherit;pointer-events:none}
+
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile:active img{transform:scale(1.025)}
+
+.video-placeholder{width:100%;height:100%;background:radial-gradient(circle at center,#704264,#241a2b);display:grid;place-items:center}
+.play{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;padding-left:3px;background:#f7a6ce;color:#451b35;font-size:16px;box-shadow:0 5px 22px #0007;border:1px solid #ffe2f0}
+
+.empty{grid-column:1/-1;text-align:center;padding:72px 20px;color:#e0bfd2;border:1px dashed #f2a8ce70;border-radius:22px;background:#ffffff08}
+.empty b{display:block;color:#ffd5e8;font-size:17px;margin-bottom:8px}
+
+footer{text-align:center;padding:0 20px 32px}
+footer a{color:#ffb9da;text-decoration:none;font-size:13px}
+
+.back-top{position:fixed;top:14px;left:14px;z-index:4;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#281725eF;border:1px solid #ffc2df70;color:#ffe4f1;text-decoration:none;font-size:21px;box-shadow:0 5px 18px #0005}
+
+/* DELETE BUTTON */
+.delete-form{
+position:absolute;
+top:8px;
+right:8px;
+z-index:3;
+margin:0;
+}
+
+.delete-btn{
+width:36px;
+height:36px;
+display:grid;
+place-items:center;
+border-radius:50%;
+background:#e83e83;
+color:white;
+border:1px solid #ffffff90;
+font-size:17px;
+cursor:pointer;
+box-shadow:0 4px 12px #0008;
+}
+
+.delete-btn:active{transform:scale(.90)}
+
+.viewer{display:none;position:fixed;inset:0;background:#120b16f5;z-index:5;align-items:center;justify-content:center;padding:58px 16px 20px}
+.viewer.open{display:flex}
+.viewer img,.viewer video{max-width:100%;max-height:88vh;object-fit:contain;border-radius:14px;box-shadow:0 15px 55px #0008}
+
+.close{position:absolute;right:18px;top:16px;border:1px solid #ffffff45;border-radius:50%;width:42px;height:42px;background:#f1a0c8;color:#351529;font-size:25px;cursor:pointer}
+
+@media(min-width:650px){
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+header{padding-top:42px}
+.back-top{top:20px;left:max(20px,calc((100vw - 980px)/2 - 52px))}
+}
+
+@media(prefers-reduced-motion:reduce){
+*{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<a class="back-top" href="{{ url_for('profile') }}" onclick="return smartBack(event)" aria-label="Back to profile">‹</a>
+
+<header>
+<small>YOUR LITTLE COLLECTION</small>
+<div class="heading">
+<h1>Gallery</h1>
+<span class="heart">♡</span>
+</div>
+<p class="sub">A place for your favourite memories</p>
+</header>
+
+<div class="toolbar">
+<span class="count">{{ files|length }} memories</span>
+<a href="{{ url_for('upload_page') }}">＋ Add Photos &amp; Videos</a>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="messages">
+{% for message in messages %}
+<div>{{ message }}</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="grid">
+
+{% for file in files %}
+
+<div class="tile" onclick="openViewer(this)">
+
+{% if file.kind == 'image' %}
+
+<img
+src="{{ url_for('uploaded_file', filename=file.name) }}"
+alt="Gallery photo"
+loading="lazy"
+decoding="async"
+>
+
+{% else %}
+
+<div
+class="video-placeholder"
+data-video-src="{{ url_for('uploaded_file', filename=file.name) }}"
+aria-label="Open video"
+>
+<span class="play">▶</span>
+</div>
+
+{% endif %}
+
+<!-- DELETE BUTTON -->
+<form
+class="delete-form"
+method="POST"
+action="{{ url_for('delete_file', filename=file.name) }}"
+onsubmit="return confirmDelete(event)"
+onclick="event.stopPropagation()"
+>
+
+<button
+class="delete-btn"
+type="submit"
+title="Delete memory"
+aria-label="Delete memory"
+>🗑</button>
+
+</form>
+
+</div>
+
+{% else %}
+
+<div class="empty">
+<b>Your memories will live here ♡</b>
+Your gallery is empty for now.<br>
+Add your first photo or video.
+</div>
+
+{% endfor %}
+
+</main>
+
+<footer>
+<a href="{{ url_for('profile') }}">← Back to Profile</a>
+</footer>
+
+<div class="viewer" id="viewer" onclick="closeViewer(event)">
+<button class="close" aria-label="Close" onclick="closeViewer(event)">×</button>
+<div id="viewerContent"></div>
+</div>
+
+<script>
+
+function smartBack(e){
+if(document.referrer){
+try{
+const u=new URL(document.referrer);
+if(u.origin===location.origin&&u.pathname!=='/lock'&&u.pathname!=='/'){
+history.back();
+return false;
+}
+}catch(_){}
+}
+return true;
+}
+
+function confirmDelete(e){
+e.stopPropagation();
+return confirm("Are you sure you want to permanently delete this memory?");
+}
+
+function openViewer(tile){
+
+const media=tile.querySelector('img');
+const videoTile=tile.querySelector('.video-placeholder');
+
+if(!media&&!videoTile)return;
+
+const viewer=document.getElementById('viewer');
+const holder=document.getElementById('viewerContent');
+
+holder.innerHTML='';
+
+if(videoTile){
+
+const copy=document.createElement('video');
+copy.src=videoTile.dataset.videoSrc;
+copy.controls=true;
+copy.autoplay=true;
+copy.playsInline=true;
+copy.preload='auto';
+
+holder.appendChild(copy);
+
+}else{
+
+const copy=document.createElement('img');
+copy.src=media.currentSrc||media.src;
+copy.alt='Gallery photo';
+
+holder.appendChild(copy);
+
+}
+
+viewer.classList.add('open');
+}
+
+function closeViewer(e){
+
+if(e.target.id==='viewer'||e.target.classList.contains('close')){
+
+const viewer=document.getElementById('viewer');
+viewer.classList.remove('open');
+
+const video=document.querySelector('#viewerContent video');
+
+if(video)video.pause();
+
+document.getElementById('viewerContent').innerHTML='';
+
+}
+
+}
+
+document.addEventListener('keydown',e=>{
+
+if(e.key==='Escape'){
+
+const viewer=document.getElementById('viewer');
+viewer.classList.remove('open');
+
+const video=document.querySelector('#viewerContent video');
+
+if(video)video.pause();
+
+document.getElementById('viewerContent').innerHTML='';
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
